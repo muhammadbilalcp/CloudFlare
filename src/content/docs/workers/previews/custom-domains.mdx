@@ -1,0 +1,102 @@
+---
+pcx_content_type: how-to
+title: Custom domains
+description: Serve Preview URLs from custom domains instead of workers.dev URLs.
+sidebar:
+  order: 4
+products:
+  - workers
+---
+
+import { DashButton, WranglerConfig } from "~/components";
+
+Use custom domains to serve Preview URLs from your own domain.
+
+Custom domain Preview URLs use this format:
+
+```txt
+<preview-name>.app.example.com
+```
+
+| Host type | Preview URL | Deployment URL |
+| --- | --- | --- |
+| `workers.dev` | `<preview-name>-<worker-name>.<subdomain>.workers.dev` | `<deployment-id>-<worker-name>.<subdomain>.workers.dev` |
+| Custom domain | `<preview-name>.app.example.com` | `<deployment-id>-<preview-name>.app.example.com` |
+
+When you enable Previews on a custom domain, Cloudflare provisions:
+
+- A wildcard DNS record such as `*.app.example.com`.
+- A wildcard SSL certificate for Preview subdomains.
+
+SSL certificates for Preview custom domains can take time to issue after the first Preview is created.
+
+### Use a dedicated Preview subdomain
+
+If your production domain has existing subdomains, use a dedicated Preview subdomain such as `previews.example.com`. Preview URLs will use `<preview-name>.previews.example.com`, and Cloudflare will provision `*.previews.example.com` instead of a wildcard on your production hostname.
+
+This avoids conflicts with existing hostnames such as `docs.example.com`.
+
+### Dashboard
+
+![Dashboard modal for adding a Worker custom domain with Preview selected](~/assets/images/workers/previews/dash-custom-domain-preview.png)
+
+To enable Previews on a custom domain:
+
+1. <DashButton url="/?to=/:account/workers-and-pages" />
+2. Select your Worker
+3. Go to the **Domains** tab
+4. Add or select the custom domain
+5. Set **Enable for** to _Preview_
+
+### Wrangler
+
+To enable Previews on a custom domain in your Wrangler configuration, set `previews_enabled` on the custom domain route:
+
+<WranglerConfig>
+
+```jsonc
+{
+  "routes": [
+    {
+      "pattern": "app.example.com",
+      "custom_domain": true,
+      "previews_enabled": true
+    }
+  ]
+}
+```
+
+</WranglerConfig>
+
+Then, redeploy your Worker with `wrangler deploy`.
+
+Setting `previews_enabled` on a custom domain tells Cloudflare to provision `*.app.example.com` for Preview URLs. The custom domain itself still serves production traffic.
+
+:::caution[Keep custom domain settings in one place]
+
+If Wrangler manages your custom domain route, each `wrangler deploy` applies the custom domain settings from your Wrangler file. Add `previews_enabled` to the route in your Wrangler file so a later deploy does not turn off custom domain Previews.
+
+If Terraform manages the Worker custom domain, configure the equivalent `previews_enabled` setting in Terraform instead of relying on a dashboard-only change.
+
+:::
+
+### API
+
+To enable Previews on a custom domain through the API, attach a domain with `previews_enabled` set to `true`.
+
+```bash
+curl --request PUT \
+  "https://api.cloudflare.com/client/v4/accounts/{account_id}/workers/domains" \
+  --header "Authorization: Bearer {api_token}" \
+  --header "Content-Type: application/json" \
+  --data '{
+    "zone_id": "{zone_id}",
+    "hostname": "app.example.com",
+    "service": "my-worker",
+    "previews_enabled": true
+  }'
+```
+
+## Notes
+
+Custom domains control how users reach Preview URLs. Routes, cron triggers, and queue consumers target production. They do not target Previews.
