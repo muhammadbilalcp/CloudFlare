@@ -1,0 +1,54 @@
+---
+title: Run Vitest Browser Mode tests on Browser Run
+description: Use the Browser Run Vitest provider to run Vitest Browser Mode test suites in hosted Chromium over CDP.
+products:
+  - browser-run
+date: 2026-07-03
+---
+
+You can now run [Vitest Browser Mode](https://vitest.dev/guide/browser/) test suites on [Browser Run](/browser-run/) hosted Chromium using `@cloudflare/vitest-browser-run-provider`. The provider connects Vitest's Playwright browser provider to Browser Run over the [Chrome DevTools Protocol (CDP)](/browser-run/cdp/), so browser tests can run against a managed Chromium environment from local development or CI.
+
+Use this for tests that need browser APIs, user interactions, screenshots, or visual regression. For tests that need Workers runtime APIs or bindings, continue to use the [Workers Vitest integration](/workers/testing/vitest-integration/).
+
+Here is a minimal Browser Run provider configuration:
+
+```ts title="vitest.browser-run.config.ts"
+import { cloudflare } from "@cloudflare/vite-plugin";
+import { browserRunCdp } from "@cloudflare/vitest-browser-run-provider";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+	plugins: [cloudflare({ tunnel: { autoStart: true } })],
+	test: {
+		browser: {
+			enabled: true,
+			headless: true,
+			provider: browserRunCdp(),
+			instances: [{ browser: "chromium" }],
+		},
+	},
+});
+```
+
+After configuring the provider, you can write Vitest Browser Mode tests that run in Browser Run hosted Chromium. For example, the following test captures and compares a reference screenshot:
+
+```ts title="test/browser/hero.browser.test.ts"
+import { expect, test } from "vitest";
+import { page } from "vitest/browser";
+
+test("hero section", async () => {
+	document.body.innerHTML = `
+		<main>
+			<section data-testid="hero">
+				<h1>Build with Cloudflare</h1>
+			</section>
+		</main>
+	`;
+
+	await expect.element(page.getByTestId("hero")).toMatchScreenshot("hero");
+});
+```
+
+Before running tests, set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The token needs `Browser Rendering - Edit` permission.
+
+To get started, refer to [Using with Vitest Browser Mode (CDP)](/browser-run/cdp/vitest-browser-mode/).
