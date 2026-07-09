@@ -76,27 +76,49 @@ limiting models.
 Querying a single zone — no change:
 
 ```graphql
-{ viewer { zones(filter: { zoneTag: "<ZONE_TAG>" }) { # ... } } }
+{
+  viewer {
+    zones(filter: { zoneTag: "<ZONE_TAG>" }) {
+      # ...
+    }
+  }
+}
 ```
 
 Querying a single account — no change:
 
 ```graphql
-{ viewer { accounts(filter: { accountTag: "<ACCOUNT_TAG>" }) { # ... } } }
+{
+  viewer {
+    accounts(filter: { accountTag: "<ACCOUNT_TAG>" }) {
+      # ...
+    }
+  }
+}
 ```
 
 Querying a list or range of zones — nest inside the owning account:
 
 ```graphql
 # Not supported: a list of zones at the viewer level
-{ viewer { zones(filter: { zoneTag_in: ["<ZONE_A>", "<ZONE_B>"] }) { # ... } } }
+{
+  viewer {
+    zones(filter: { zoneTag_in: ["<ZONE_A>", "<ZONE_B>"] }) {
+      # ...
+    }
+  }
+}
 
 # Supported: the same zones nested inside their account
-{ viewer {
+{
+  viewer {
     accounts(filter: { accountTag: "<ACCOUNT_TAG>" }) {
-      zones(filter: { zoneTag_in: ["<ZONE_A>", "<ZONE_B>"] }) { # ... }
+      zones(filter: { zoneTag_in: ["<ZONE_A>", "<ZONE_B>"] }) {
+        # ...
+      }
     }
-} }
+  }
+}
 ```
 
 The same applies to range filters such as `zoneTag_gt`. The query semantics are
