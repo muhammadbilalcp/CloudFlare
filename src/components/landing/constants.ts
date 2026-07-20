@@ -25,7 +25,7 @@ export const AGENTS = [
 		label: "GitHub Copilot",
 		href: "/agent-setup/github-copilot/",
 	},
-	{ id: "windsurf", label: "Windsurf", href: "/agent-setup/windsurf/" },
+	{ id: "devin", label: "Devin", href: "/agent-setup/devin/" },
 ] as const;
 
 export type AgentId = (typeof AGENTS)[number]["id"];
