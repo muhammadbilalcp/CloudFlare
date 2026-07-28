@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" fill="none">
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .title { font-size: 16px; font-weight: 700; fill: #1a1a1a; }
+    .label { font-size: 13px; font-weight: 600; fill: #1a1a1a; }
+    .sublabel { font-size: 11px; fill: #6b7280; }
+    .code { font-size: 11px; fill: #6b7280; font-family: 'SF Mono', 'Fira Code', monospace; }
+    .box { rx: 10; stroke-width: 1.5; }
+    .box-client { fill: #f9fafb; stroke: #d1d5db; }
+    .box-host { fill: #fff7ed; stroke: #f6821f; }
+    .box-loader { fill: #fef3c7; stroke: #d97706; }
+    .box-dynamic { fill: #fce7f3; stroke: #db2777; }
+    .box-db { fill: #f0f9ff; stroke: #0ea5e9; }
+    .arrow { stroke: #9ca3af; stroke-width: 2; fill: none; marker-end: url(#arr); }
+    .arrow-orange { stroke: #f6821f; stroke-width: 2; fill: none; marker-end: url(#arr-orange); }
+    .arrow-blue { stroke: #0ea5e9; stroke-width: 2; fill: none; marker-end: url(#arr-blue); }
+    .arrow-pink { stroke: #db2777; stroke-width: 2; fill: none; marker-end: url(#arr-pink); }
+    .dashed { stroke-dasharray: 6,4; }
+  </style>
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#9ca3af"/>
+    </marker>
+    <marker id="arr-orange" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#f6821f"/>
+    </marker>
+    <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#0ea5e9"/>
+    </marker>
+    <marker id="arr-pink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#db2777"/>
+    </marker>
+    <marker id="arr-return" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#9ca3af"/>
+    </marker>
+  </defs>
+
+  <!-- Title -->
+  <text x="450" y="28" text-anchor="middle" class="title">Dynamic Hyperdrive with Dynamic Workers</text>
+
+  <!-- ==================== -->
+  <!-- ROW 1: Main flow     -->
+  <!-- ==================== -->
+
+  <!-- Client Request -->
+  <rect x="20" y="60" width="140" height="70" class="box box-client"/>
+  <text x="90" y="86" text-anchor="middle" class="label">Client</text>
+  <text x="90" y="102" text-anchor="middle" class="sublabel">HTTP request with</text>
+  <text x="90" y="116" text-anchor="middle" class="sublabel">tenant identifier</text>
+
+  <!-- Arrow: Client to Host Worker -->
+  <line x1="160" y1="95" x2="195" y2="95" class="arrow-orange"/>
+
+  <!-- Host Worker -->
+  <rect x="195" y="60" width="160" height="70" class="box box-host"/>
+  <text x="275" y="82" text-anchor="middle" class="label">Host Worker</text>
+  <text x="275" y="98" text-anchor="middle" class="sublabel">Resolves tenant config</text>
+  <text x="275" y="112" text-anchor="middle" class="code">env.KV.get("tenant-id")</text>
+
+  <!-- Arrow: Host Worker to Worker Loader -->
+  <line x1="355" y1="95" x2="390" y2="95" class="arrow-orange"/>
+  <text x="373" y="87" text-anchor="middle" class="sublabel" style="font-size:9px">code as</text>
+  <text x="373" y="96" text-anchor="middle" class="sublabel" style="font-size:9px">payload</text>
+
+  <!-- Worker Loader API -->
+  <rect x="390" y="60" width="150" height="70" class="box box-loader"/>
+  <text x="465" y="82" text-anchor="middle" class="label">Worker Loader API</text>
+  <text x="465" y="98" text-anchor="middle" class="sublabel">Compiles and loads</text>
+  <text x="465" y="112" text-anchor="middle" class="code">env.LOADER.load()</text>
+
+  <!-- Arrow: Worker Loader to Dynamic Worker -->
+  <line x1="540" y1="95" x2="575" y2="95" class="arrow-pink"/>
+
+  <!-- Dynamic Worker -->
+  <rect x="575" y="60" width="150" height="70" class="box box-dynamic"/>
+  <text x="650" y="82" text-anchor="middle" class="label">Dynamic Worker</text>
+  <text x="650" y="98" text-anchor="middle" class="sublabel">Executes tenant code</text>
+  <text x="650" y="112" text-anchor="middle" class="sublabel">Temporary sandbox</text>
+
+  <!-- ==================== -->
+  <!-- ROW 2: DB connection -->
+  <!-- ==================== -->
+
+  <!-- Arrow: Dynamic Worker down to Interceptor -->
+  <line x1="650" y1="130" x2="650" y2="165" class="arrow-pink"/>
+  <text x="690" y="150" class="sublabel" style="font-size:9px">connect()</text>
+
+  <!-- OutboundInterceptor -->
+  <rect x="390" y="165" width="175" height="65" class="box box-host"/>
+  <text x="478" y="187" text-anchor="middle" class="label">OutboundInterceptor</text>
+  <text x="478" y="203" text-anchor="middle" class="sublabel">Intercepts connect() calls</text>
+  <text x="478" y="217" text-anchor="middle" class="code">DYNAMIC_HYPERDRIVE.get()</text>
+
+  <!-- Arrow: Dynamic Worker left to Interceptor -->
+  <line x1="650" y1="197" x2="565" y2="197" class="arrow-pink"/>
+
+  <!-- Arrow: Interceptor to Hyperdrive -->
+  <line x1="478" y1="230" x2="478" y2="260" class="arrow-blue"/>
+
+  <!-- Hyperdrive Pool -->
+  <rect x="390" y="260" width="175" height="55" class="box box-db"/>
+  <text x="478" y="282" text-anchor="middle" class="label">Hyperdrive Pool</text>
+  <text x="478" y="298" text-anchor="middle" class="sublabel">Request-scoped connection</text>
+
+  <!-- Arrow: Hyperdrive to Database -->
+  <line x1="565" y1="287" x2="630" y2="287" class="arrow-blue"/>
+
+  <!-- Origin Database -->
+  <rect x="630" y="260" width="140" height="55" class="box box-db"/>
+  <text x="700" y="282" text-anchor="middle" class="label">Origin Database</text>
+  <text x="700" y="298" text-anchor="middle" class="sublabel">Tenant-specific</text>
+
+  <!-- ==================== -->
+  <!-- RETURN PATH          -->
+  <!-- ==================== -->
+
+  <!-- Return arrow: Host Worker back to Client -->
+  <line x1="195" y1="105" x2="160" y2="105" class="arrow dashed"/>
+  <text x="178" y="120" text-anchor="middle" class="sublabel" style="font-size:9px">response</text>
+
+  <!-- ==================== -->
+  <!-- LEGEND               -->
+  <!-- ==================== -->
+  <rect x="195" y="330" width="12" height="6" rx="2" fill="#fff7ed" stroke="#f6821f" stroke-width="1"/>
+  <text x="213" y="337" class="sublabel" style="font-size:10px; fill: #c2410c;">Host Worker</text>
+
+  <rect x="310" y="330" width="12" height="6" rx="2" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="328" y="337" class="sublabel" style="font-size:10px; fill: #92400e;">Worker Loader</text>
+
+  <rect x="440" y="330" width="12" height="6" rx="2" fill="#fce7f3" stroke="#db2777" stroke-width="1"/>
+  <text x="458" y="337" class="sublabel" style="font-size:10px; fill: #9d174d;">Dynamic Worker (temporary)</text>
+
+  <rect x="620" y="330" width="12" height="6" rx="2" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1"/>
+  <text x="638" y="337" class="sublabel" style="font-size:10px; fill: #0369a1;">Hyperdrive / Database</text>
+</svg>
