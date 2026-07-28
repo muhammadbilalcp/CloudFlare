@@ -4,6 +4,8 @@ import { spawn } from "child_process";
 import fs from "fs";
 import { join } from "path";
 
+import kleur from "kleur";
+
 import { downloadToDotTempIfNotPresent } from "../src/util/custom-loaders";
 
 const MIDDLECACHE_BASE_URL = "https://middlecache.ced.cloudflare.com/";
@@ -19,28 +21,38 @@ const SKILLS_DIR = "./skills";
 const soft = process.argv.includes("--soft");
 const force = process.argv.includes("--force");
 
+const tag = kleur.blue("[fetch-skills]");
+
 const fail = (message: string): never => {
 	if (soft) {
 		const hasExisting = fs.existsSync(SKILLS_DIR);
 		console.warn(
-			hasExisting
-				? `Warning: ${message} — continuing with existing Cloudflare Skills`
-				: `Warning: ${message} — skills/ does not exist, /.well-known/skills/ will not work`,
+			tag +
+				" " +
+				kleur.yellow(
+					hasExisting
+						? `Warning: ${message} — continuing with existing Cloudflare Skills`
+						: `Warning: ${message} — skills/ does not exist, /.well-known/skills/ will not work`,
+				),
 		);
 		process.exit(0);
 	}
-	console.error(`Error: ${message}`);
+	console.error(tag + " " + kleur.red(`Error: ${message}`));
 	process.exit(1);
 };
 
 if (fs.existsSync(SKILLS_DIR) && !force) {
 	console.log(
-		"/skills directory already exists, skipping fetch. (run `pnpm tsx bin/fetch-skills.ts --force` to re-fetch)",
+		tag +
+			" " +
+			kleur.dim(`${SKILLS_DIR} already exists, skipping fetch.`) +
+			" " +
+			kleur.cyan("(run `pnpm tsx bin/fetch-skills.ts --force` to re-fetch)"),
 	);
 	process.exit(0);
 }
 
-console.log("Fetching Cloudflare Skills from middlecache");
+console.log(tag + " " + "Fetching Cloudflare Skills from middlecache...");
 
 try {
 	await Promise.all([
@@ -85,5 +97,9 @@ const cloudflareSkills = fs
 	.filter((entry) => fs.statSync(`${SKILLS_DIR}/${entry}`).isDirectory());
 
 console.log(
-	`Fetched ${cloudflareSkills.length} Cloudflare Skills: ${cloudflareSkills.join(", ")}`,
+	tag +
+		" " +
+		kleur.green(
+			`Done — ${cloudflareSkills.length} skills: ${cloudflareSkills.join(", ")}`,
+		),
 );

@@ -8,6 +8,8 @@ import {
 import { warpReleasesSchema } from "~/schemas/warp-releases";
 import { compatibilityFlagsSchema } from "~/schemas/compatibility-flags";
 import { fieldsSchema } from "~/schemas/fields";
+import { aiModelCardSchema } from "~/schemas/ai-model-catalog";
+import { middlecacheLoader } from "~/util/custom-loaders";
 // Remote (middlecache) data collections — no local content files exist, so we
 // reuse the shared collection configs in place (which carry the middlecache
 // loader + schema) rather than duplicating the fetcher on the Nimbus side.
@@ -224,6 +226,35 @@ export const collections = {
 					.optional(),
 			})
 			.passthrough(),
+	}),
+	// ai-catalog: all models (catalog + Workers AI merged), card fields only.
+	// Powers /ai/models/ index. Fetched from middlecache at build time.
+	"ai-catalog": defineCollection({
+		loader: middlecacheLoader("v1/workers-ai-model-catalog/ai-catalog.json", {
+			parser: (fileContent: string) => {
+				const data = JSON.parse(fileContent) as {
+					models: Array<{ model_id: string }>;
+				};
+				return Object.fromEntries(data.models.map((m) => [m.model_id, m]));
+			},
+		}),
+		schema: aiModelCardSchema,
+	}),
+	// workers-ai-catalog: legacy-only subset, card fields only.
+	// Powers /workers-ai/models/ index. Fetched from middlecache at build time.
+	"workers-ai-catalog": defineCollection({
+		loader: middlecacheLoader(
+			"v1/workers-ai-model-catalog/workers-ai-catalog.json",
+			{
+				parser: (fileContent: string) => {
+					const data = JSON.parse(fileContent) as {
+						models: Array<{ model_id: string }>;
+					};
+					return Object.fromEntries(data.models.map((m) => [m.model_id, m]));
+				},
+			},
+		),
+		schema: aiModelCardSchema,
 	}),
 	// CF learning-paths data — one JSON per path under
 	// `src/content/learning-paths/<module>.json`. Id is the filename (e.g.

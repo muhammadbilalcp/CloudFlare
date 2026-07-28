@@ -9,6 +9,16 @@ const redirectsEvaluator = generateRedirectsEvaluator(redirectsFileContents, {
 });
 
 const LLMS_FULL_R2_PREFIX = "v1/cloudflare-docs-llms-full";
+const AI_MODEL_SCHEMA_R2_PREFIX = "v1/workers-ai-model-catalog";
+
+// Per-model schema files served from R2 for AI model detail pages.
+// All files live under models/{slug}/ in R2:
+//   /ai/models/<slug>/parameters.json       → R2: v1/.../models/<slug>/parameters.json
+//   /ai/models/<slug>/sync-input.json       → R2: v1/.../models/<slug>/sync-input.json
+//   etc.
+// The URL path /ai/models/<slug>/ maps directly to the R2 models/<slug>/ path.
+const AI_MODEL_FILE_RE =
+	/^\/ai\/models\/(.+)\/(parameters\.json|(?:sync|streaming|batch|schema)-(?:input|output)\.json)$/;
 
 // RFC 9727 requires the path to be exactly /.well-known/api-catalog with no
 // extension. The Cloudflare ASSETS binding cannot serve extensionless files
@@ -117,6 +127,23 @@ export default class extends WorkerEntrypoint<Env> {
 			return new Response(object.body, {
 				headers: {
 					"Content-Type": "application/json; charset=utf-8",
+				},
+			});
+		}
+
+		const aiModelFileMatch = AI_MODEL_FILE_RE.exec(pathname);
+		if (aiModelFileMatch) {
+			const [, slug, filename] = aiModelFileMatch;
+			const r2Key = `${AI_MODEL_SCHEMA_R2_PREFIX}/models/${slug}/${filename}`;
+			const object = await this.env.MIDDLECACHE.get(r2Key);
+			if (!object) {
+				return new Response("File not found", { status: 404 });
+			}
+			return new Response(object.body, {
+				headers: {
+					"Content-Type": "application/json; charset=utf-8",
+					// Cache for 5 minutes — middlecache pipeline runs daily.
+					"Cache-Control": "public, max-age=300",
 				},
 			});
 		}

@@ -12,16 +12,29 @@
  */
 import type { GetStaticPaths } from "astro";
 import ModelDetailPage from "~/components/models/ModelDetailPage.astro";
-import { getResolvedModels } from "~/util/models";
+import { getResolvedModels, fetchAllModelDetails } from "~/util/models";
 
 export const prerender = true;
 
 export const getStaticPaths = (async () => {
-	const models = await getResolvedModels();
-	return models.map((model) => ({
-		params: { name: model.slug },
-		props: { model, slug: model.slug },
-	}));
+	// One fetch for all detail data (fails loudly if middlecache is unavailable)
+	const [models, detailMap] = await Promise.all([
+		getResolvedModels(),
+		fetchAllModelDetails(),
+	]);
+
+	return models.flatMap((card) => {
+		// Detail map is keyed by slug with @ stripped
+		const detailSlug = card.name.replace(/^@/, "");
+		const detail = detailMap.get(detailSlug);
+		if (!detail) {
+			console.warn(
+				`ai/models: no detail found for ${card.modelId} (slug: ${detailSlug})`,
+			);
+			return [];
+		}
+		return [{ params: { name: card.slug }, props: { model: detail } }];
+	});
 }) satisfies GetStaticPaths;
 
 const { model, slug } = Astro.props as {
