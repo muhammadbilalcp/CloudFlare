@@ -1,0 +1,43 @@
+---
+title: You can now enable Access on a Worker or all Workers at once
+description: Two new ways to protect Workers with Cloudflare Access. Apply a policy to a single Worker across all its domains, or set a default policy for every Worker in your account.
+products:
+  - workers
+date: 2026-06-28
+---
+
+You now have two new ways to protect your Workers with Cloudflare Access.
+
+**Protect an application across all its domains at once**
+
+Until now, if a Worker was reachable on a route, a Custom Domain, and a `workers.dev` URL, you had to create a separate Access application for each one.
+
+Now Access attaches the policy to the Worker itself, so every associated domain and preview URL stays protected even when routes or domains change.
+
+![Access setting for protecting a single Worker](~/assets/images/changelog/workers/protect-one-worker.png)
+
+**Protect all new and existing Workers by default**
+
+Make all Workers private by default, so every existing and newly created Worker requires sign-in before anyone can reach it.
+
+![Account-wide Access setting that protects all Workers](~/assets/images/changelog/workers/protect-all-workers.png)
+
+If a specific Worker should remain publicly accessible, add a Worker-level bypass to exempt it.
+
+![Make a Worker public when all Workers are protected](~/assets/images/changelog/workers/make-worker-public.png)
+
+Whether you protect a single application or all Workers at once, you can choose whether to protect preview deployments only or both previews and production, and control who can sign in by Cloudflare account membership, email address, or email domain.
+
+For more advanced policy options, edit the policy in [Zero Trust](https://dash.cloudflare.com/?to=/:account/one/access/apps).
+
+![Access policy configuration for controlling who can sign in](~/assets/images/changelog/workers/choose-who-can-sign-in.png)
+
+**View all of your Worker Access policies**
+
+You can view and manage all of your Access policies in the **Access** tab of the Workers & Pages section in the dashboard.
+
+![Access tab showing all configured Access policies](~/assets/images/changelog/workers/access-policies.png)
+
+**API and programmatic access**
+
+You can also set up these policies through the Workers API instead of the dashboard.
