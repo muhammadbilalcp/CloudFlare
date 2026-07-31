@@ -1,0 +1,14 @@
+---
+title: FIDO2 Key support for infrastructure SSH applications
+description: Access supports FIDO2 Keys for independent MFA on infrastructure SSH applications.
+date: 2026-07-20
+products:
+  - cloudflare-one
+  - access
+---
+
+[Access for Infrastructure](/cloudflare-one/access-controls/applications/non-http/infrastructure-apps/) SSH applications support independent multi-factor authentication (MFA) with FIDO2 Keys. You can allow `ssh_fido2_key`, `piv_key`, or both in application-level and policy-level MFA settings.
+
+Users enroll FIDO2 Keys through the App Launcher and connect with the generated SSH identity. FIDO2 Keys for SSH are separate from browser-based WebAuthn **Security keys** and Personal Identity Verification (PIV) keys.
+
+For setup instructions, refer to [Enroll a FIDO2 Key for infrastructure apps](/cloudflare-one/access-controls/access-settings/independent-mfa/#enroll-a-fido2-key-for-infrastructure-apps) and [Configure MFA for infrastructure applications](/cloudflare-one/access-controls/policies/mfa-requirements/#infrastructure-applications).
